@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Your Cart</h2>
+        </div>
+    </div>
+
+    <div class="row mt-3" th:if="${#lists.isEmpty(items)}">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                Your cart is empty.
+            </div>
+            <a class="btn btn-primary" th:href="@{/books}">Back to book list</a>
+        </div>
+    </div>
+
+    <div class="row mt-3" th:if="${!#lists.isEmpty(items)}">
+        <div class="col-md-12">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th style="width:72px;">Cover</th>
+                    <th>Id</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th class="text-end">Price</th>
+                    <th class="text-end">Quantity</th>
+                    <th class="text-end">Amount</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${items}">
+                    <td>
+                        <img th:src="${item.book.imageUrl != null && !#strings.isEmpty(item.book.imageUrl) ? item.book.imageUrl : 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27210%27%20height%3D%27280%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20x2%3D%271%27%20y1%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%230ea5b7%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2322c55e%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20rx%3D%2720%27%20fill%3D%27url(%23g)%27/%3E%3C/svg%3E'}"
+                             alt="Cover"
+                             style="width:56px;height:74px;object-fit:cover;border-radius:10px;border:1px solid rgba(15,23,42,.12);"/>
+                    </td>
+                    <td th:text="${item.book.id}"></td>
+                    <td th:text="${item.book.title}"></td>
+                    <td th:text="${item.book.author}"></td>
+                    <td class="text-end" th:text="${item.book.price}"></td>
+                    <td class="text-end">
+                        <input type="number" min="1"
+                               class="form-control form-control-sm cart-qty text-end"
+                               th:value="${item.quantity}"
+                               th:attr="data-id=${item.book.id}"/>
+                    </td>
+                    <td class="text-end" th:text="${item.amount}"></td>
+                    <td>
+                        <a class="btn btn-sm btn-danger"
+                           th:href="@{/cart/removeFromCart/{id}(id=${item.book.id})}">
+                            Remove
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <a class="btn btn-secondary" th:href="@{/books}">Continue shopping</a>
+                    <a class="btn btn-outline-danger" th:href="@{/cart/clearCart}"
+                       onclick="return confirm('Clear all items in cart?')">
+                        Clear cart
+                    </a>
+                </div>
+                <div class="text-end">
+                    <p>
+                        <strong>Total quantity:</strong>
+                        <span th:text="${totalQuantity}"></span>
+                    </p>
+                    <p>
+                        <strong>Total amount:</strong>
+                        <span th:text="${totalAmount}"></span>
+                    </p>
+                    <a class="btn btn-success"
+                       th:href="@{/cart/checkout}"
+                       onclick="return confirm('Proceed to checkout?')">
+                        Check out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>
+

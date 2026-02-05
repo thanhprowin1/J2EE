@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Book List</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <nav class="navbar navbar-light">
+                <div class="container-fluid">
+                    <h1>My Book List</h1>
+                    <div class="d-flex">
+                        <a class="btn btn-primary me-2" 
+                           sec:authorize="hasRole('ADMIN')"
+                           th:href="@{/books/add}">Add Book</a>
+                        <form id="bookSearchForm" class="d-flex" action="#" method="get">
+                            <input id="bookSearchInput" class="form-control me-2" type="search" placeholder="Search (title/author/category)" aria-label="Search" name="keyword">
+                            <button class="btn btn-outline-success" type="submit">Search</button>
+                        </form>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-2">
+        <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <label for="sortBy" class="form-label mb-0">Sort</label>
+                <select id="sortBy" class="form-select form-select-sm" style="width: 160px;">
+                    <option value="id">Id</option>
+                    <option value="title">Title</option>
+                    <option value="author">Author</option>
+                    <option value="price">Price</option>
+                </select>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <label for="pageSize" class="form-label mb-0">Page size</label>
+                <select id="pageSize" class="form-select form-select-sm" style="width: 110px;">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="20" selected>20</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+            <div class="ms-auto small text-muted" id="booksStatus"></div>
+        </div>
+    </div>
+
+    <div class="book-shelf-wrap mt-3">
+        <button class="shelf-nav shelf-prev" id="shelfPrevBtn" type="button" aria-label="Scroll left">
+            ‹
+        </button>
+        <div class="book-shelf" id="booksShelf" aria-live="polite"></div>
+        <button class="shelf-nav shelf-next" id="shelfNextBtn" type="button" aria-label="Scroll right">
+            ›
+        </button>
+    </div>
+
+    <template id="bookCardTemplate">
+        <div class="book-card">
+            <div class="book-cover-wrap">
+                <img class="book-cover" alt="Book cover">
+                <span class="book-badge"></span>
+            </div>
+            <div class="book-meta">
+                <div class="book-title"></div>
+                <div class="book-author text-secondary small"></div>
+                <div class="d-flex align-items-center justify-content-between mt-2">
+                    <div class="book-price"></div>
+                    <a class="btn btn-success btn-sm btn-add-to-cart"
+                       sec:authorize="hasAnyRole('USER', 'ADMIN')">Add</a>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <a class="btn btn-outline-primary btn-sm flex-grow-1 btn-edit"
+                       sec:authorize="hasRole('ADMIN')">Edit</a>
+                    <a class="btn btn-outline-danger btn-sm flex-grow-1 btn-delete"
+                       sec:authorize="hasRole('ADMIN')"
+                       onclick="return confirm('Are you sure you want to delete this book?')">Delete</a>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <nav aria-label="Page navigation" class="mt-2 mb-5">
+        <ul class="pagination justify-content-center pagination-sm">
+            <li class="page-item">
+                <button class="page-link" id="prevPageBtn" type="button">Prev</button>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link" id="pageLabel">Page 0</span>
+            </li>
+            <li class="page-item">
+                <button class="page-link" id="nextPageBtn" type="button">Next</button>
+            </li>
+        </ul>
+    </nav>
+</div>
+<th:block th:replace="~{layout::footer}"></th:block>
+<script th:src="@{/js/book-list.js}"></script>
+</body>
+</html>

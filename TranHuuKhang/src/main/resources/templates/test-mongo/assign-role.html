@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gán Role cho User</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{layout::header}"></th:block>
+<div class="container mt-4">
+    <h1 class="mb-4">Gán Role cho User</h1>
+    
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <form th:action="@{/test-mongo/assign-role}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username:</label>
+                    <input type="text" class="form-control" id="username" name="username" 
+                           th:value="${username}" required>
+                    <small class="form-text text-muted">Nhập username của user cần gán role</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="roleName" class="form-label">Role Name:</label>
+                    <select class="form-select" id="roleName" name="roleName" required>
+                        <option value="">-- Chọn Role --</option>
+                        <option value="ROLE_USER" th:selected="${roleName == 'ROLE_USER'}">ROLE_USER</option>
+                        <option value="ROLE_ADMIN" th:selected="${roleName == 'ROLE_ADMIN'}">ROLE_ADMIN</option>
+                    </select>
+                    <small class="form-text text-muted">Chọn role cần gán (ROLE_USER hoặc ROLE_ADMIN)</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Gán Role</button>
+                <a href="/test-mongo" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Hướng dẫn:</h5>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Nhập username của user (user phải đã tồn tại trong database)</li>
+                        <li>Chọn role cần gán (ROLE_USER hoặc ROLE_ADMIN)</li>
+                        <li>Roles sẽ được tự động tạo khi ứng dụng khởi động nếu chưa có</li>
+                        <li>Nếu user đã có role rồi, hệ thống sẽ bỏ qua</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>
